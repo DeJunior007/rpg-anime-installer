@@ -1,0 +1,36 @@
+name: Build instalador
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: InstalarRPGAnime-linux
+            build_name: InstalarRPGAnime
+          - os: windows-latest
+            artifact_name: InstalarRPGAnime-windows
+            build_name: InstalarRPGAnime.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instala PyInstaller
+        run: pip install pyinstaller certifi
+
+      - name: Builda o executavel
+        run: pyinstaller --onefile --name InstalarRPGAnime install_rpg_anime.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: dist/${{ matrix.build_name }}
